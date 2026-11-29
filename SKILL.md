@@ -53,16 +53,25 @@ These are not suggestions. Every one came from a direct correction.
 
 ## The driver v2
 
-`HumanMouseDriver.java` is a self-contained Java AWT Robot driver that
-reads a one-action-per-line script. It implements the human motor model
-below from first principles (informed by SigmaDrift, nothingtoseehere
-and ghost-cursor; no copied code).
+Two drivers, same script format, same motor model. Pick whichever
+fits your setup:
 
-Compile: `javac HumanMouseDriver.java`
-Run: `java HumanMouseDriver <script>`
+- `HumanMouseDriver.java` — self-contained Java AWT Robot driver.
+  Compile: `javac HumanMouseDriver.java`
+  Run: `java HumanMouseDriver <script>`
+- `python/human_mouse.py` — Python port using `pynput` (mouse and
+  keyboard) and Pillow (screenshots).
+  Install: `pip install -r python/requirements.txt`
+  Run: `python python/human_mouse.py <script>`
+
+Both implement the human motor model below from first principles
+(informed by SigmaDrift, nothingtoseehere and ghost-cursor; no copied
+code).
+
 Debug: `HUMAN_MOUSE_DEBUG=1` prints per-move Fitts diagnostics
 (`[aim] D=... W=... ID=... MT=... reach=... corr=... actual=...ms`)
-and `[misclick]` when a misclick fires.
+and `[misclick]` when a misclick fires — in the same format from
+both drivers.
 
 ### Script actions
 
@@ -87,7 +96,8 @@ typeslow <text>     slow typing (the name; no typos, no bursts)
 key <k>             key press (C+/S+/A+ modifiers, ENTER, F6, ...)
 press / release     mouse button down / up
 pastefile <path>    paste a file's contents via the clipboard
-shot <path>         screenshot using Java's own screen capture
+shot <path>         screenshot (Java: own screen capture;
+                      Python: Pillow ImageGrab, mss fallback)
 ```
 
 There is no fixed per-line gap. Every action folds its own settle and
@@ -216,17 +226,19 @@ duration varies.
 
 ## Environment (cross-platform)
 
-- **Requirements:** JDK 17 or newer. Nothing else — the driver is
-  pure Java AWT Robot, no dependencies, no native libraries.
+- **Requirements:** JDK 17 or newer for the Java driver, or Python
+  3.8 or newer plus `pip install -r python/requirements.txt`
+  (`pynput`, `Pillow`) for the Python driver. Nothing else — both
+  drivers are dependency-light and have no native libraries.
 - **Windows / macOS:** run it on the normal desktop. No setup.
 - **Linux:** needs a display. On a real desktop, run it normally.
   On a headless machine or VM, use Xvfb, e.g.
   `Xvfb :99 -screen 0 1280x720x24` and `DISPLAY=:99`.
 - **Watching it:** run the driver and watch the cursor live. If you
   want a video of it, use ffmpeg (Linux x11grab, macOS avfoundation,
-  Windows gdigrab). The driver's `shot` action uses Java's own
-  screen capture and needs no ffmpeg.
-- The driver source must stay plain ASCII: `javac` can default to
+  Windows gdigrab). The drivers' `shot` actions need no ffmpeg
+  (Java: own screen capture; Python: Pillow).
+- The driver sources must stay plain ASCII: `javac` can default to
   US-ASCII on some systems, so no em-dashes or other non-ASCII in
   comments.
 

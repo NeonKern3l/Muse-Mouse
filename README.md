@@ -1,13 +1,16 @@
 # Muse-Mouse
 
-Human-like mouse movement for automation and demos. One Java file that
-moves the cursor the way a person does — not a script.
+Human-like mouse movement for automation and demos. A driver that
+moves the cursor the way a person does — not a script. Available in
+two flavours that read the same script format: one Java file, and
+one Python file.
 
-**Works on Windows, macOS and Linux — one Java file, just a JDK.** The
-driver is pure Java AWT Robot with zero OS-specific code: no native
-libraries, no installers, no per-OS build. It was developed and tested
-on Linux, but the code is portable by design (see
-[Help wanted](#help-wanted) below).
+**Works on Windows, macOS and Linux — Java (just a JDK) or Python
+(just pynput).** The Java driver is pure Java AWT Robot with zero
+OS-specific code: no native libraries, no installers, no per-OS
+build. The Python driver is pure Python + pynput, also zero
+OS-specific code. Both were developed and tested on Linux, but the
+code is portable by design (see [Help wanted](#help-wanted) below).
 
 <!-- Badges go here (CI, release, license). -->
 
@@ -42,10 +45,13 @@ bored, and rests completely still when it is not being used.
 
 ## What this is
 
-Muse-Mouse is a single self-contained Java file — `HumanMouseDriver.java` —
-that moves the mouse like a person. It uses only `java.awt.Robot`, so it
-needs nothing beyond a JDK. You drive it with a plain-text script, one
-action per line:
+Muse-Mouse is a driver that moves the mouse like a person, in two
+flavours that share one script format: a single self-contained Java
+file — `HumanMouseDriver.java` — and a Python port —
+`python/human_mouse.py`. The Java one uses only `java.awt.Robot`, so
+it needs nothing beyond a JDK. The Python one uses `pynput`, so it
+needs nothing beyond Python and a `pip install`. You drive either
+one with a plain-text script, one action per line:
 
 ```
 move 640 360 80
@@ -149,6 +155,8 @@ actions: moves, fidgets, circles.
 
 ## Quick start
 
+### Java driver
+
 Requirements: **JDK 17 or newer**, any OS.
 
 ```bash
@@ -158,6 +166,23 @@ javac HumanMouseDriver.java
 # Run a script
 java HumanMouseDriver demo.txt
 ```
+
+### Python driver
+
+Requirements: **Python 3.8 or newer**, any OS.
+
+```bash
+# Install (in a venv, or --break-system-packages on Debian/Ubuntu)
+pip install -r python/requirements.txt
+
+# Run a script
+python python/human_mouse.py demo.txt
+```
+
+Both drivers read the **same script format**, so one script works
+with either — pick whichever fits your setup, or run the same demo
+through both and compare. The Python driver prints the same debug
+lines (`[aim] ...`, `[misclick]`) with `HUMAN_MOUSE_DEBUG=1`.
 
 A tiny example script:
 
@@ -211,7 +236,7 @@ into itself, so the script never ticks like a metronome.
 | `key <k>` | Key press (`C+`/`S+`/`A+` modifiers, `ENTER`, `F6`, arrows, …) |
 | `press` / `release` | Mouse button down / up |
 | `pastefile <path>` | Paste a file's contents via the clipboard |
-| `shot <path>` | Screenshot using Java's own screen capture (no ffmpeg needed) |
+| `shot <path>` | Screenshot (Java: own screen capture; Python: Pillow ImageGrab, mss fallback — no ffmpeg needed) |
 
 A full example script is in `examples/banking-demo.txt`.
 
@@ -240,21 +265,26 @@ and read a file. The driver itself has no agent-specific code at all.
 
 ## Using it on Windows / macOS / Linux
 
-The driver is pure Java AWT Robot — `Robot`, key/mouse events, the
-clipboard, and screen capture. There is **zero OS-specific code** in
-it: no native libraries, no installers, no per-OS build. One file, one
-JDK, every desktop OS.
+The Java driver is pure Java AWT Robot — `Robot`, key/mouse events,
+the clipboard, and screen capture. There is **zero OS-specific code**
+in it: no native libraries, no installers, no per-OS build. One file,
+one JDK, every desktop OS. The Python driver is the same idea in
+Python — `pynput` for mouse and keyboard, Pillow for screenshots —
+also zero OS-specific code: one file, one `pip install`, every
+desktop OS.
 
 The only per-OS difference is how you get a desktop to move the mouse
 on:
 
 - **Windows / macOS:** run it on your normal desktop. No setup.
-  `java HumanMouseDriver demo.txt` just moves your real cursor.
+  `java HumanMouseDriver demo.txt` (or
+  `python python/human_mouse.py demo.txt`) just moves your real cursor.
 - **Linux:** it needs a display. On a real desktop, run it normally.
   On a headless machine or VM, use Xvfb:
   ```bash
   Xvfb :99 -screen 0 1280x720x24 &
   DISPLAY=:99 java HumanMouseDriver demo.txt
+  # or: DISPLAY=:99 python python/human_mouse.py demo.txt
   ```
   (The Xvfb setup was only how demos were run in the Linux VM this
   was built in — it is not part of the driver.)
@@ -352,9 +382,9 @@ frames 1.5s apart during a rest differ by only a handful of pixels).
 ## Seeing it (optional)
 
 Recording is not the point of this project — the movement is — but if
-you want a video of the cursor, ffmpeg works on any OS (the driver's
-`shot` action uses Java's own screen capture, so it needs no ffmpeg;
-this is only for making a video):
+you want a video of the cursor, ffmpeg works on any OS (the drivers'
+`shot` actions need no ffmpeg: Java uses its own screen capture,
+Python uses Pillow; this is only for making a video):
 
 ```bash
 # Linux (X11)
