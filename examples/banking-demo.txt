@@ -1,0 +1,121 @@
+# banking-demo.txt — example recording script for Muse-Mouse
+#
+# A small banking-app demo: open the app, set up an account, then demo
+# a few deposits and withdrawals, including the error cases.
+#
+# HOW TO USE
+#   1. Measure the coordinates of YOUR app on YOUR screen first.
+#      The numbers below are for a 1280x720 screen and a generic app
+#      window centred on it. They will NOT match your app — adjust them.
+#   2. Compile the driver:  javac HumanMouseDriver.java
+#   3. Start your screen recording, then run:
+#        java HumanMouseDriver banking-demo.txt
+#
+# WHAT EACH SECTION DOES
+#   - Settle + fidget: the mouse wanders a little while the demo starts.
+#   - Scroll: read through the code (or the app) in bursts, like a human.
+#   - Run: move to the Run button, press F6, rest on Run while it builds.
+#   - Setup: circle the name field, type the name slowly, type the
+#     passcode, then circle the balance and the amount box.
+#   - Demo steps: a mix of errors and successes. Errors get a longer
+#     read pause so the viewer can read them; successes get a short one.
+#   - Finish: circle the history, park the mouse on the balance, rest.
+
+# --- settle + fidget ---
+fidget 1500
+
+# --- scroll through the code in bursts ---
+wheel 5
+wait 800
+wheel 5
+wait 600
+wheel 5
+wait 900
+wheel 3
+
+# --- back to the top, then run ---
+key C+HOME
+wait 500
+move 597 103 60
+key F6
+buildwait 9000
+
+# --- account setup: circle the name field, then type slowly ---
+circle 658 357 90 1
+typeslow Alex
+key ENTER
+wait 500
+type 1234
+key ENTER
+wait 900
+
+# --- circle the balance, then the amount box ---
+circle 640 185 45 1
+circle 574 229 80 2
+
+# --- demo steps ---
+# blank amount -> Deposit (error)
+clickbox 515 222 635 236
+clickboxm 660 222 725 236
+readpause 1500
+
+# "abc" -> Deposit (error)
+clickbox 515 222 635 236
+key C+A
+type abc
+clickboxm 660 222 725 236
+readpause 1500
+
+# 100 -> Deposit (error: below the 500 minimum)
+clickbox 515 222 635 236
+key C+A
+type 100
+clickboxm 660 222 725 236
+readpause 1500
+
+# 1000 -> Deposit (success)
+clickbox 515 222 635 236
+key C+A
+type 1000
+clickboxm 660 222 725 236
+wait 1500
+
+# 500 -> Withdraw (error: below the 1000 minimum)
+clickbox 515 222 635 236
+key C+A
+type 500
+clickboxm 750 222 828 236
+readpause 1500
+
+# 2000 -> Withdraw (error: insufficient balance)
+clickbox 515 222 635 236
+key C+A
+type 2000
+clickboxm 750 222 828 236
+readpause 1500
+
+# 1000 -> Withdraw (success)
+clickbox 515 222 635 236
+key C+A
+type 1000
+clickboxm 750 222 828 236
+wait 1500
+
+# 2000 -> Deposit (success)
+clickbox 515 222 635 236
+key C+A
+type 2000
+clickboxm 660 222 725 236
+wait 1500
+
+# 1000 -> Withdraw (success)
+clickbox 515 222 635 236
+key C+A
+type 1000
+clickboxm 750 222 828 236
+wait 2000
+
+# --- finish: circle the history, park on the balance, rest ---
+circle 650 480 100 1
+park 640 185
+wait 4500

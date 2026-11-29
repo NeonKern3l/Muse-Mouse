@@ -1,0 +1,6 @@
+*.class
+*.mp4
+*.mov
+*.avi
+.DS_Store
+Thumbs.db
